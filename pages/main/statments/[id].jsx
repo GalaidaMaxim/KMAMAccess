@@ -49,11 +49,25 @@ export default function Statments() {
     })();
   }, [router.isReady, router.query, dispatch]);
 
+  const updateCount = () => {
+    if (!statment) {
+      return;
+    }
+    const count = statment.students.filter((student) => {
+      const semester = student.subjects.find(
+        (item) => item._id.toString() === statment.subject._id.toString(),
+      )?.semesters[statment.semester - 1];
+
+      return semester.mark || semester.reDelivery;
+    }).length;
+    return count;
+  };
+
   const setStudentMark = (
     studentID,
     subjectID,
     semester,
-    callback = () => {}
+    callback = () => {},
   ) => {
     return (event) => {
       setStatment((prev) => {
@@ -85,11 +99,33 @@ export default function Statments() {
     dispatch(disableLoading());
   };
 
+  const saveComplited = async () => {
+    const count = updateCount();
+    dispatch(enableLoading());
+    const token = getToken();
+    try {
+      let complitedVar = 0;
+      if (count === 0) {
+        complitedVar = 0;
+      } else if (count === statment.students.length) {
+        complitedVar = 2;
+      } else if (count < statment.students.length) {
+        complitedVar = 1;
+      }
+      console.log(complitedVar);
+
+      await patchStatment(token, statment._id, { complitedVar });
+    } catch (err) {
+      console.log(err);
+    }
+    dispatch(disableLoading());
+  };
+
   const setStudentRedelivery = (
     studentID,
     subjectID,
     semester,
-    callback = () => {}
+    callback = () => {},
   ) => {
     return (event) => {
       setStatment((prev) => {
@@ -135,6 +171,7 @@ export default function Statments() {
                   students={statment.students}
                   setStudentsMark={setStudentMark}
                   setStudentRedelivery={setStudentRedelivery}
+                  setStatmentCount={saveComplited}
                 />
                 <Box marginTop={2}>
                   <Typography>Відомість заповнена</Typography>

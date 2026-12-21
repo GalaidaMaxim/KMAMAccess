@@ -25,6 +25,7 @@ export const FillStatment = ({
   students = [],
   setStudentsMark = () => {},
   setStudentRedelivery = () => {},
+  setStatmentCount = async () => {},
 }) => {
   const dispatch = useDispatch();
 
@@ -36,8 +37,9 @@ export const FillStatment = ({
         id,
         students
           .find((item) => item._id === id)
-          .subjects.find((item) => item._id === subject._id)
+          .subjects.find((item) => item._id === subject._id),
       );
+      await setStatmentCount();
       toast("Студент оновлений", { type: "success" });
     } catch (err) {
       toast("Помилка", { type: "error" });
@@ -79,7 +81,7 @@ export const FillStatment = ({
                     onChange={setStudentsMark(
                       student._id,
                       subject._id,
-                      semester
+                      semester,
                     )}
                     value={
                       student.subjects.find((i) => i._id === subject._id)
@@ -100,7 +102,7 @@ export const FillStatment = ({
                           student._id,
                           subject._id,
                           semester,
-                          saveStudent
+                          saveStudent,
                         )}
                       >
                         <MenuItem value={undefined}>...</MenuItem>
@@ -121,7 +123,7 @@ export const FillStatment = ({
                     student._id,
                     subject._id,
                     semester,
-                    saveStudent
+                    saveStudent,
                   )}
                 />
               </TableCell>
