@@ -9,9 +9,13 @@ export default async (userID) => {
     }
     const uncomplitedStatments = await Statment.countDocuments({
       users: userID,
-      complited: { $ne: true },
+      complitedVar: 0,
     });
-    return { statmentsCount, uncomplitedStatments };
+    const halfUncomplitedStatments = await Statment.countDocuments({
+      users: userID,
+      complitedVar: 1,
+    });
+    return { statmentsCount, uncomplitedStatments, halfUncomplitedStatments };
   } catch (err) {
     console.log(err);
 

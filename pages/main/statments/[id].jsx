@@ -49,11 +49,25 @@ export default function Statments() {
     })();
   }, [router.isReady, router.query, dispatch]);
 
+  const updateCount = () => {
+    if (!statment) {
+      return;
+    }
+    const count = statment.students.filter((student) => {
+      const semester = student.subjects.find(
+        (item) => item._id.toString() === statment.subject._id.toString(),
+      )?.semesters[statment.semester - 1];
+
+      return semester.mark || semester.reDelivery;
+    }).length;
+    return count;
+  };
+
   const setStudentMark = (
     studentID,
     subjectID,
     semester,
-    callback = () => {}
+    callback = () => {},
   ) => {
     return (event) => {
       setStatment((prev) => {
@@ -69,16 +83,22 @@ export default function Statments() {
     };
   };
 
-  const onComplite = async ({ target }) => {
+  const saveComplited = async () => {
+    const count = updateCount();
     dispatch(enableLoading());
     const token = getToken();
     try {
-      await patchStatment(token, statment._id, { complited: target.checked });
-      setStatment((prev) => {
-        const obj = { ...prev };
-        obj.complited = !obj.complited;
-        return obj;
-      });
+      let complitedVar = 0;
+      if (count === 0) {
+        complitedVar = 0;
+      } else if (count === statment.students.length) {
+        complitedVar = 2;
+      } else if (count < statment.students.length) {
+        complitedVar = 1;
+      }
+      console.log(complitedVar);
+
+      await patchStatment(token, statment._id, { complitedVar });
     } catch (err) {
       console.log(err);
     }
@@ -89,7 +109,7 @@ export default function Statments() {
     studentID,
     subjectID,
     semester,
-    callback = () => {}
+    callback = () => {},
   ) => {
     return (event) => {
       setStatment((prev) => {
@@ -135,11 +155,8 @@ export default function Statments() {
                   students={statment.students}
                   setStudentsMark={setStudentMark}
                   setStudentRedelivery={setStudentRedelivery}
+                  setStatmentCount={saveComplited}
                 />
-                <Box marginTop={2}>
-                  <Typography>Відомість заповнена</Typography>
-                  <Switch onChange={onComplite} checked={statment.complited} />
-                </Box>
               </Box>
             </>
           )}

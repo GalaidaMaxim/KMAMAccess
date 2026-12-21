@@ -42,6 +42,8 @@ export default function Statments() {
     filteredStatments = statments.filter((item) => item.level === level);
   }
 
+  console.log(statments);
+
   return (
     <Outlet closed={true}>
       <Drawer>
