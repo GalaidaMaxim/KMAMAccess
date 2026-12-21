@@ -38,27 +38,43 @@ export const StatmentsList = ({ list = [] }) => {
     list.sort((a, b) =>
       sorting.type === "asc"
         ? a.code.localeCompare(b.code)
-        : b.code.localeCompare(a.code)
+        : b.code.localeCompare(a.code),
     );
   } else if (sorting.field === "name") {
     list.sort((a, b) =>
       sorting.type === "desc"
         ? a.subject.name.localeCompare(b.subject.name)
-        : b.subject.name.localeCompare(a.subject.name)
+        : b.subject.name.localeCompare(a.subject.name),
     );
   } else if (sorting.field === "department") {
     list.sort((a, b) =>
       sorting.type === "desc"
         ? a.department.name.localeCompare(b.department.name)
-        : b.department.name.localeCompare(a.department.name)
+        : b.department.name.localeCompare(a.department.name),
     );
   } else if (sorting.field === "course") {
     list.sort((a, b) =>
-      sorting.type === "desc" ? a.course - b.course : b.course - a.course
+      sorting.type === "desc" ? a.course - b.course : b.course - a.course,
     );
   }
 
-  console.log(list);
+  const getColor = (compliteVar) => {
+    if (compliteVar === 0) {
+      return "white";
+    } else if (compliteVar === 1) {
+      return "#fffc64";
+    } else if (compliteVar === 2 || compliteVar === 3) {
+      return "#318526";
+    }
+  };
+
+  const getFontColor = (compliteVar) => {
+    if (compliteVar === 0 || compliteVar === 1) {
+      return "black";
+    } else if (compliteVar === 2 || compliteVar === 3) {
+      return "#ffffff";
+    }
+  };
 
   return (
     <Table>
@@ -107,7 +123,7 @@ export const StatmentsList = ({ list = [] }) => {
       <TableBody>
         {list.map((item) => (
           <TableRow
-            sx={{ backgroundColor: item.complited ? "green" : "white" }}
+            sx={{ backgroundColor: getColor(item.complitedVar) }}
             key={item._id}
           >
             <TableCell>{item.code}</TableCell>
@@ -118,7 +134,7 @@ export const StatmentsList = ({ list = [] }) => {
             <TableCell>
               <IconButton onClick={onEdit(item._id)}>
                 <AddCircleOutlineOutlinedIcon
-                  color={!item.complited ? "primary" : "white"}
+                  color={getFontColor(item.complitedVar)}
                 />
               </IconButton>
             </TableCell>
