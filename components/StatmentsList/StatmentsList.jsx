@@ -18,8 +18,6 @@ export const StatmentsList = ({ list = [] }) => {
   const sorting = useSorting();
   const dispatch = useDispatch();
 
-  console.log(sorting);
-
   const changeSortingValue = (field) => {
     if (field === sorting.field) {
       dispatch(changeSortingDirection());
