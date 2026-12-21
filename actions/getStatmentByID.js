@@ -24,6 +24,7 @@ export default async (id) => {
       foreigner: statments.foreigner,
       status: "навчається",
       "subjects._id": statments.subject._id,
+      remoteType: statments.remoteType,
     }).sort({ sername: 1 });
 
     return { ...statments._doc, students };
