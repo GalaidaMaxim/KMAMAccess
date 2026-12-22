@@ -13,9 +13,11 @@ import {
   Switch,
   Typography,
 } from "@mui/material";
+import { toast } from "react-toastify";
 import { getStatmentByID, patchStatment } from "@/service/api";
 import { useRouter } from "next/router";
 import { FillStatment } from "@/components/FillStatment/FillStatment";
+import { updateStudentPyParams } from "@/service/api";
 
 const InfoCells = ({ name, value }) => {
   return (
@@ -28,6 +30,7 @@ const InfoCells = ({ name, value }) => {
 
 export default function Statments() {
   const [statment, setStatment] = useState(null);
+  const [updateAwait, setUpdateAwait] = useState(null);
   const dispatch = useDispatch();
   const router = useRouter();
   useEffect(() => {
@@ -48,40 +51,6 @@ export default function Statments() {
       dispatch(disableLoading());
     })();
   }, [router.isReady, router.query, dispatch]);
-
-  const updateCount = () => {
-    if (!statment) {
-      return;
-    }
-    const count = statment.students.filter((student) => {
-      const semester = student.subjects.find(
-        (item) => item._id.toString() === statment.subject._id.toString(),
-      )?.semesters[statment.semester - 1];
-
-      return semester.mark || semester.reDelivery;
-    }).length;
-    return count;
-  };
-
-  const setStudentMark = (
-    studentID,
-    subjectID,
-    semester,
-    callback = () => {},
-  ) => {
-    return (event) => {
-      setStatment((prev) => {
-        const students = [...prev.students];
-        students
-          .find((item) => item._id === studentID)
-          .subjects.find((item) => item._id === subjectID).semesters[
-          semester - 1
-        ].mark = event.target.value;
-        return { ...prev, students };
-      });
-      callback(studentID);
-    };
-  };
 
   const saveComplited = async () => {
     const count = updateCount();
@@ -125,6 +94,66 @@ export default function Statments() {
     };
   };
 
+  const saveStudent = async (id) => {
+    const students = statment.students;
+    const subject = statment.subject;
+    if (updateAwait) {
+      clearTimeout(updateAwait);
+      setUpdateAwait(null);
+    }
+    dispatch(enableLoading());
+    try {
+      await updateStudentPyParams(
+        getToken(),
+        id,
+        students
+          .find((item) => item._id === id)
+          .subjects.find((item) => item._id === subject._id),
+      );
+      await saveComplited();
+      toast("Студент оновлений", { type: "success" });
+    } catch (err) {
+      toast("Помилка", { type: "error" });
+
+      console.log(err);
+    }
+    dispatch(disableLoading());
+  };
+
+  const updateCount = () => {
+    if (!statment) {
+      return;
+    }
+    const count = statment.students.filter((student) => {
+      const semester = student.subjects.find(
+        (item) => item._id.toString() === statment.subject._id.toString(),
+      )?.semesters[statment.semester - 1];
+
+      return semester.mark || semester.reDelivery;
+    }).length;
+    return count;
+  };
+
+  const setStudentMark = (
+    studentID,
+    subjectID,
+    semester,
+    callback = () => {},
+  ) => {
+    return (event) => {
+      setStatment((prev) => {
+        const students = [...prev.students];
+        students
+          .find((item) => item._id === studentID)
+          .subjects.find((item) => item._id === subjectID).semesters[
+          semester - 1
+        ].mark = event.target.value;
+        return { ...prev, students };
+      });
+      callback(studentID);
+    };
+  };
+
   return (
     <Outlet closed={true}>
       <Drawer>
@@ -155,7 +184,9 @@ export default function Statments() {
                   students={statment.students}
                   setStudentsMark={setStudentMark}
                   setStudentRedelivery={setStudentRedelivery}
-                  setStatmentCount={saveComplited}
+                  saveStudent={saveStudent}
+                  updateAwait={updateAwait}
+                  setUpdateAwait={setUpdateAwait}
                 />
               </Box>
             </>

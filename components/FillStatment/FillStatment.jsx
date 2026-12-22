@@ -13,9 +13,8 @@ import {
   Checkbox,
 } from "@mui/material";
 
-import { updateStudentPyParams } from "@/service/api";
 import { getToken } from "@/service/storage";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { enableLoading, disableLoading } from "@/redux/slises";
 
@@ -26,31 +25,17 @@ export const FillStatment = ({
   setStudentsMark = () => {},
   setStudentRedelivery = () => {},
   setStatmentCount = async () => {},
+  saveStudent = async () => {},
+  updateAwait,
+  setUpdateAwait,
 }) => {
   const dispatch = useDispatch();
 
-  const saveStudent = async (id) => {
-    dispatch(enableLoading());
-    try {
-      await updateStudentPyParams(
-        getToken(),
-        id,
-        students
-          .find((item) => item._id === id)
-          .subjects.find((item) => item._id === subject._id),
-      );
-      await setStatmentCount();
-      toast("Студент оновлений", { type: "success" });
-    } catch (err) {
-      toast("Помилка", { type: "error" });
-
-      console.log(err);
-    }
-    dispatch(disableLoading());
-  };
-
   const markInputHandle = (id) => {
     return async (event) => {
+      if (!updateAwait) {
+        return;
+      }
       const mark = Number.parseInt(event.target.value);
       if (mark != event.target.value && event.target.value !== "") {
         console.log("not a number");
@@ -58,6 +43,20 @@ export const FillStatment = ({
       }
       await saveStudent(id);
     };
+  };
+
+  const awaitSave = (id) => {
+    if (updateAwait) {
+      clearTimeout(updateAwait);
+    }
+    const interval = setTimeout(async () => {
+      const lastFocusedElement = window.document.activeElement;
+      lastFocusedElement?.blur();
+      if (lastFocusedElement instanceof HTMLElement) {
+        lastFocusedElement.focus();
+      }
+    }, 1000);
+    setUpdateAwait(interval);
   };
 
   return (
@@ -82,6 +81,7 @@ export const FillStatment = ({
                       student._id,
                       subject._id,
                       semester,
+                      awaitSave,
                     )}
                     value={
                       student.subjects.find((i) => i._id === subject._id)
